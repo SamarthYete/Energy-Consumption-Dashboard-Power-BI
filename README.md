@@ -1,36 +1,87 @@
-# ⚡ Energy Consumption Dashboard – Power BI
+# ⚡ Energy Consumption Dashboard (Power BI)
 
-An interactive **Energy Consumption Dashboard built using Microsoft Power BI** to analyze energy usage, consumption patterns, and key performance indicators through dynamic visualizations.
+> Interactive Power BI dashboard for tracking energy utilization, peak load demands, utility cost distribution, and sustainability metrics across multi-facility operations.
 
-## 🔍 Project Overview
+![Power BI](https://img.shields.io/badge/Power_BI-Dashboard-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![DAX](https://img.shields.io/badge/Analytics-DAX-00599C?style=for-the-badge)
 
-This project focuses on transforming energy consumption data into an interactive dashboard that makes it easier to understand **energy usage trends, consumption patterns, and performance metrics**.
+---
 
-## 🛠️ Tools & Technologies
+## 💡 Overview
 
-* **Microsoft Power BI**
-* **Power Query**
-* **DAX**
-* **Data Cleaning & Transformation**
-* **Data Visualization**
+Energy optimization is critical for reducing operational costs and carbon footprints. This Power BI project provides facility managers and operations teams with real-time tracking of kilowatt-hour (kWh) consumption metrics.
 
-## 📊 Key Features
+---
 
-* Interactive energy consumption dashboard
-* KPI-based analysis
-* Energy usage trend analysis
-* Interactive charts and visualizations
-* Filters and slicers for data exploration
-* Data transformation using Power Query
-* DAX calculations and measures
-* Easy-to-understand visual representation of energy data
+## 🏗️ Data Architecture Pipeline
 
-## 🎯 Objective
+```
++---------------------------+
+| Meter Telemetry CSV/DB    |
+| (Hourly Reading Logs)     |
++-------------+-------------+
+              |
+              v
++-------------+-------------+
+| Power Query ETL Clean-up  |
+| (Pivot, Type Formatting)  |
++-------------+-------------+
+              |
+              v
++-------------+-------------+
+| DAX Analytics Engine      |
+| (Rolling Averages & Peak) |
++-------------+-------------+
+              |
+              v
++-------------+-------------+
+| Power BI Executive Report |
++---------------------------+
+```
 
-The main objective of this project is to convert raw energy consumption data into a **clear, interactive, and insightful Power BI dashboard** that can help users understand consumption patterns and support data-driven decision-making.
+---
 
-## 📁 File
+## ⭐ Star Schema (Energy & Utilities Data Warehouse)
 
-`ENERGY CONSUMPTION DASHBOARD.pbix` – Contains the complete Power BI dashboard, data model, calculations, and visualizations.
+```
+                            +-----------------------------------+
+                            |          Dim_Facility             |
+                            +-----------------------------------+
+                            | FacilityID (PK)                   |
+                            | FacilityName                      |
+                            | Region                            |
+                            | SquareFootage                     |
+                            | BuildingType                      |
+                            +-----------------+-----------------+
+                                              | 1
+                                              |
+                                              | N
++-----------------------+   +-----------------+-----------------+   +-----------------------+
+|  Dim_Calendar         | 1 |         Fact_EnergyUsage          | 1 |  Dim_MeterType        |
++-----------------------+---+-----------------------------------+---+-----------------------+
+| DateKey (PK)          | N | ReadingID (PK)                    | N | MeterID (PK)          |
+| Date                  |   | DateKey (FK)                      |   | MeterName             |
+| MonthName             |   | FacilityID (FK)                   |   | UtilityType (Elec/Gas)|
+| Quarter / Year        |   | MeterID (FK)                      |   | Unit_Of_Measure       |
++-----------------------+   | kWh_Consumed (Measure)            |   +-----------------------+
+                            | PeakDemand_kW (Measure)           |
+                            | UtilityCost_USD (Measure)         |
+                            | CarbonEmission_Kg (Measure)       |
+                            +-----------------------------------+
+```
 
-⭐ **Feel free to explore the project and star the repository if you find it useful!**
+### Custom DAX Calculations Schema
+```dax
+Total kWh = SUM(Fact_EnergyUsage[kWh_Consumed])
+Peak Demand kW = MAX(Fact_EnergyUsage[PeakDemand_kW])
+Avg Daily kWh = AVERAGE(Fact_EnergyUsage[kWh_Consumed])
+YoY Consumption Growth % = 
+VAR PrevYear = CALCULATE([Total kWh], SAMEPERIODLASTYEAR(Dim_Calendar[Date]))
+RETURN DIVIDE([Total kWh] - PrevYear, PrevYear, 0)
+```
+
+---
+
+## 🚀 Usage
+1. Install [Power BI Desktop](https://powerbi.microsoft.com/).
+2. Clone this repository and open `Energy_Consumption_Dashboard.pbix`.
